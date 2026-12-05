@@ -1,0 +1,172 @@
+<!DOCTYPE html><html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Roket Thaharah</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07123a;--em:#19d3a2;--gold:#ffcf4a;--ink:#eaf6ff;--red:#ff5d6c;--card:#12246e}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font-family:'Baloo 2',system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+#hud{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top,0px) + 8px) 12px 0;display:none;pointer-events:none;font-weight:700}
+#hud .r{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#sc{font-size:30px;color:var(--gold);line-height:1}
+#bar{height:8px;background:#ffffff22;border-radius:9px;margin-top:6px;overflow:hidden}#pb{height:100%;width:0;background:linear-gradient(90deg,var(--em),var(--gold))}
+#pw,#cb{font-size:15px;min-height:22px}
+.scr{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 16px) 16px calc(env(safe-area-inset-bottom,0px) + 16px);text-align:center;background:rgba(5,10,40,.8);overflow:auto;touch-action:pan-y;z-index:5}
+.scr.on{display:flex}
+h1{font-size:clamp(40px,11vw,76px);line-height:.95;margin:6px 0;font-weight:800;color:var(--em);text-shadow:0 4px 0 #0a6b57,0 0 30px #19d3a255}
+h1 small{display:block;font-size:.42em;color:var(--gold);text-shadow:0 2px 0 #7a5a00;margin-top:6px}
+p{max-width:460px;margin:6px 0;font-size:17px;line-height:1.35}
+input{font:inherit;font-size:22px;text-align:center;padding:10px 16px;border-radius:16px;border:3px solid var(--em);background:#0b1a55;color:var(--ink);width:min(300px,86vw);margin:10px 0;user-select:text}
+.b{font:inherit;font-weight:800;font-size:22px;border:0;border-radius:18px;padding:12px 30px;margin:6px;color:#05261f;background:var(--em);box-shadow:0 5px 0 #0a8a6c;cursor:pointer}
+.b:active{transform:translateY(4px);box-shadow:0 1px 0 #0a8a6c}
+.b.g{background:#ffffff1f;color:var(--ink);box-shadow:0 5px 0 #0006;font-size:16px;padding:8px 18px}
+.card{background:var(--card);border:3px solid var(--em);border-radius:24px;padding:18px;width:min(560px,100%);box-shadow:0 0 40px #19d3a233}
+#qq{font-size:21px;font-weight:700;margin:8px 0 12px;line-height:1.25}
+#qo{display:grid;gap:8px}
+.o{font:inherit;font-size:17px;font-weight:600;padding:11px 12px;border-radius:14px;border:2px solid #ffffff33;background:#1c3190;color:var(--ink);cursor:pointer;text-align:left}
+.o:disabled{opacity:.35;text-decoration:line-through}
+#fb{margin-top:10px;font-size:16px;text-align:left;line-height:1.35}
+.k{background:#ffcf4a22;border-left:5px solid var(--gold);padding:8px 10px;border-radius:10px;margin-top:6px}
+.n{background:#19d3a222;border-left:5px solid var(--em);padding:8px 10px;border-radius:10px;margin-top:6px}
+#ts{position:fixed;left:50%;top:38%;transform:translateX(-50%);font-size:34px;font-weight:800;color:var(--gold);text-shadow:0 3px 0 #000a;opacity:0;transition:opacity .3s;pointer-events:none;text-align:center;z-index:4}
+.t{font-size:14px;opacity:.75;margin-top:10px}
+</style></head><body>
+<canvas id="c"></canvas><button id="mt" tabindex="-1" class="b g" style="position:fixed;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);z-index:9;padding:4px 12px;font-size:22px">🔊</button><div id="ts"></div>
+<div id="hud"><div class="r"><span id="sg"></span><span id="sc">0</span><span id="hl"></span></div><div id="bar"><div id="pb"></div></div><div class="r"><span id="pw"></span><span id="cb"></span></div></div>
+
+<div class="scr on" id="intro"><div style="font-size:64px">🚀</div><h1>ROKET THAHARAH<small>Misi Bersuci: Kenali Najis dalam Islam</small></h1>
+<p>Kutip bintang ⭐, buka kotak bertuah ❓ untuk bonus, elak planet dan alien yang menyerang, dan jawab soalan di setiap peringkat untuk dapat boost!</p>
+<input id="nm" maxlength="14" placeholder="Nama angkasawan anda" autocomplete="off">
+<button class="b" id="go">Mula Misi!</button>
+<p class="t">Gerak: seret jari (telefon) atau anak panah ← → / A D (laptop).<br>Soalan: sentuh jawapan, atau tekan 1-4 dan Enter untuk teruskan.<br>Rekod terbaik: <b id="bs">0</b></p></div>
+
+<div class="scr" id="quiz"><div class="card"><div style="color:var(--gold);font-weight:800" id="qs"></div><div id="qq"></div><div id="qo"></div><div id="fb"></div>
+<button class="b g" id="sk">Langkau (tiada boost)</button><button class="b" id="nx" style="display:none">Teruskan 🚀</button></div></div>
+
+<div class="scr" id="over"><div style="font-size:60px">🏁</div><h1 id="ot">Misi Tamat</h1><p id="od"></p><button class="b" id="again">Main Semula</button><p class="t">Nota ringkas berdasarkan mazhab Syafie. Rujuk ustaz untuk kepastian.</p></div>
+
+<script>
+const Q=[
+["Najis yang paling berat dan perlu disamak ialah najis...",["Mughallazah","Mukhaffafah","Mutawassitah","Hukmiyyah"],"Ia berkait dengan anjing dan babi.","Najis mughallazah ialah najis anjing, babi dan yang terhasil daripadanya. Cara bersuci: basuh 7 kali, salah satunya dengan air bercampur tanah."],
+["Berapa kali basuhan untuk najis mughallazah?",["7 kali","3 kali","1 kali","5 kali"],"Bilangan hari dalam seminggu.","Basuh 7 kali dan salah satunya dicampur tanah yang suci."],
+["Najis mukhaffafah ialah...",["Kencing bayi lelaki yang hanya minum susu ibu","Darah haid","Air liur anjing","Nanah"],"Najis paling ringan, berkaitan bayi.","Cukup direnjis dengan air hingga basah merata. Kencing bayi perempuan pula najis mutawassitah dan perlu dibasuh."],
+["Najis mutawassitah ialah najis...",["Selain mughallazah dan mukhaffafah","Anjing dan babi sahaja","Kencing bayi sahaja","Yang dimaafkan"],"Ia najis 'pertengahan'.","Contohnya darah, nanah, muntah, tahi, kencing orang dewasa, arak dan bangkai."],
+["Air yang suci dan boleh menyucikan dipanggil air...",["Mutlak","Musta'mal","Mutanajjis","Mustakmal najis"],"Air hujan, laut, sungai dan telaga.","Air mutlak ialah air asal yang suci dan menyucikan, seperti air hujan, laut, sungai, telaga dan mata air."],
+["Air musta'mal ialah air yang...",["Suci tetapi tidak menyucikan","Najis","Suci dan menyucikan","Haram diminum"],"Ia sudah 'bertugas' sekali.","Air kurang dua kolah yang telah digunakan untuk mengangkat hadas (wuduk atau mandi wajib) suci tetapi tidak boleh menyucikan lagi."],
+["Ukuran air dua kolah lebih kurang...",["216 liter","100 liter","500 liter","50 liter"],"Bermula dengan angka 2, diikuti 1 dan 6.","Air dua kolah (lebih kurang 216 liter) tidak menjadi najis jika terkena najis selagi rupa, rasa dan baunya tidak berubah."],
+["Najis yang masih ada warna, bau atau rasa dipanggil najis...",["Ainiyyah","Hukmiyyah","Mukhaffafah","Mughallazah"],"'Ain' bermaksud zat atau benda.","Najis ainiyyah perlu dihilangkan zat, warna, bau dan rasanya. Najis hukmiyyah ialah najis yang tiada sifat lagi, seperti kencing yang sudah kering."],
+["Bangkai manakah yang SUCI?",["Ikan","Kambing","Ayam","Katak"],"Hidupan laut; laut suci dan halal bangkainya.","Bangkai ikan, belalang dan mayat manusia suci. Bangkai haiwan lain umumnya najis."],
+["Cecair nipis dan melekit yang keluar ketika syahwat (tanpa memancut) ialah...",["Mazi (najis)","Mani (suci)","Peluh","Air mata"],"Ia najis dan perlu dibasuh.","Mazi najis: basuh dan ambil wuduk semula. Ia tidak mewajibkan mandi."],
+["Menurut mazhab Syafie, air mani manusia hukumnya...",["Suci","Najis mutawassitah","Najis mughallazah","Najis mukhaffafah"],"Walaupun begitu, keluarnya mewajibkan mandi.","Mani suci tetapi mewajibkan mandi wajib. Mazi dan wadi pula najis."],
+["Wadi (cecair putih pekat selepas kencing) hukumnya...",["Najis","Suci","Suci dan menyucikan","Mewajibkan mandi"],"Ia keluar bersama atau selepas air kencing.","Wadi najis: basuh dan ambil wuduk. Tidak mewajibkan mandi."],
+["Membersihkan najis di qubul dan dubur selepas buang air dipanggil...",["Istinjak","Tayammum","Ihram","Tahlil"],"Boleh guna air atau batu/tisu.","Istinjak dengan air atau benda keras yang suci seperti batu atau tisu."],
+["Solat dengan najis pada pakaian yang tidak dimaafkan, hukumnya...",["Tidak sah","Sah","Sah tetapi makruh","Sah jika sedikit"],"Salah satu syarat sah solat.","Suci badan, pakaian dan tempat solat daripada najis ialah syarat sah solat."],
+["Hadis riwayat Muslim: 'Bersuci itu separuh daripada...'",["Iman","Rezeki","Ilmu","Harta"],"Ia asas keyakinan seorang Muslim.","Bersuci itu separuh daripada iman (riwayat Muslim)."],
+["Kulit bangkai (selain anjing dan babi) boleh disucikan dengan cara...",["Disamak","Dijemur","Disapu minyak","Diasap"],"Proses menjadikan kulit tahan lama.","Penyamakan membuang bahan busuk pada kulit sehingga ia suci dan boleh digunakan."],
+["Muntah hukumnya...",["Najis","Suci","Suci jika sedikit","Mukhaffafah"],"Ia keluar dari perut.","Muntah ialah najis mutawassitah dan perlu dibersihkan."],
+["Susu lembu hukumnya...",["Suci","Najis","Mughallazah","Musta'mal"],"Haiwan yang halal dimakan.","Susu haiwan halal dimakan adalah suci."],
+["Air kurang dua kolah yang terkena najis hukumnya...",["Najis walaupun tidak berubah","Kekal suci","Suci jika tidak berubah","Menyucikan"],"Ia tidak sekuat air dua kolah.","Menurut mazhab Syafie air kurang dua kolah menjadi najis apabila terkena najis, walaupun tidak berubah (kecuali najis yang dimaafkan)."],
+["Cara membersihkan kencing di lantai yang masih ada bau ialah...",["Hilangkan zat najis kemudian siram air hingga sifatnya hilang","Biarkan kering sahaja","Tutup dengan tikar","Sapu dengan kain kering"],"Hilangkan dahulu, kemudian siram.","Najis ainiyyah mesti dihilangkan zat, warna, bau dan rasanya dengan air."],
+["Air liur anjing tergolong dalam najis...",["Mughallazah","Mukhaffafah","Mutawassitah","Bukan najis"],"Najis paling berat.","Air liur anjing mughallazah: basuh 7 kali, sekali dengan tanah."],
+["Yang manakah BUKAN najis?",["Peluh manusia","Nanah","Darah","Tahi"],"Keluar ketika kita bersenam.","Peluh manusia suci. Nanah, darah dan tahi najis."],
+["Najis bermaksud...",["Kotoran menurut syarak yang menghalang sah solat","Pakaian lama","Air kotor sahaja","Dosa besar"],"Ia menghalang ibadah tertentu.","Najis ialah benda kotor menurut syarak yang menghalang sah solat, seperti darah dan tahi."],
+["Najis hukmiyyah cukup disucikan dengan...",["Mengalirkan air ke tempatnya","Digosok kain kering","Dijemur sahaja","Disembur wangian"],"Tiada rupa, bau atau rasa.","Najis hukmiyyah cukup dialirkan air sekali ke atas tempatnya."],
+["Tahi manusia hukumnya...",["Najis","Suci","Dimaafkan","Mukhaffafah"],"Dibersihkan melalui istinjak.","Tahi ialah najis mutawassitah."],
+["Nanah ialah...",["Najis","Suci","Suci jika kering","Mughallazah"],"Ia keluar dari luka berjangkit.","Nanah ialah najis mutawassitah."],
+["Arak menurut mazhab Syafie dihukum...",["Najis","Suci","Mukhaffafah","Dimaafkan"],"Ia haram diminum.","Jumhur ulama termasuk mazhab Syafie menghukum arak sebagai najis."],
+["Kencing kambing (haiwan halal dimakan) hukumnya...",["Najis","Suci","Suci jika sedikit","Mukhaffafah"],"Daging halal, tetapi kencingnya?","Kencing dan tahi semua haiwan najis, walaupun haiwan itu halal dimakan."],
+["Bangkai suci ialah ikan, belalang dan...",["Mayat manusia","Katak","Tikus","Burung"],"Makhluk yang dimuliakan.","Bangkai ikan, belalang dan mayat manusia suci."],
+["Tanah untuk menyucikan najis mughallazah mestilah...",["Tanah yang suci","Tanah najis","Pasir laut sahaja","Tanah berminyak"],"Alat penyuci mesti suci.","Tanah suci digunakan sekali daripada 7 basuhan."],
+["Najis mukhaffafah disucikan dengan...",["Merenjis air","Menyamak","Basuh 7 kali","Membakar"],"Cara paling ringan.","Renjis air hingga rata dan basah, lalu hilang sifat najis."],
+["Kencing bayi perempuan hukumnya...",["Mutawassitah","Mukhaffafah","Mughallazah","Suci"],"Berbeza dengan bayi lelaki.","Kencing bayi perempuan mesti dibasuh seperti najis mutawassitah."],
+["Bayi lelaki yang sudah makan nasi, kencingnya najis...",["Mutawassitah","Mukhaffafah","Mughallazah","Suci"],"Syarat mukhaffafah tidak lagi dipenuhi.","Mukhaffafah hanya untuk bayi lelaki bawah 2 tahun yang hanya minum susu."],
+["Tayammum menggunakan...",["Debu tanah yang suci","Pasir najis","Air masin","Batu bata sahaja"],"Ia pengganti air.","Tayammum dengan debu tanah suci apabila tiada air atau tidak boleh menggunakannya."],
+["Air laut hukumnya...",["Suci dan menyucikan","Najis","Suci tidak menyucikan","Musta'mal"],"Hadis: lautnya suci airnya.","Nabi SAW bersabda air laut suci airnya dan halal bangkainya."],
+["Air hujan tergolong dalam air...",["Mutlak","Musta'mal","Mutanajjis","Najis"],"Turun dari langit.","Air hujan ialah air mutlak."],
+["Air yang berubah rasa kerana najis hukumnya...",["Najis","Suci","Menyucikan","Mutlak"],"Sifatnya sudah berubah.","Air yang berubah rupa, rasa atau bau kerana najis ialah najis, walaupun lebih dua kolah."],
+["Air teh atau sirap termasuk air...",["Suci tetapi tidak menyucikan","Mutlak","Najis","Hujan"],"Ia bukan lagi air asli.","Air yang bercampur banyak bahan suci sehingga bukan air mutlak suci tetapi tidak menyucikan."],
+["Kain terkena kencing sudah kering. Bolehkah solat dengannya?",["Tidak, mesti dibasuh","Boleh","Boleh jika bau hilang","Boleh jika sedikit"],"Kering tidak menghilangkan najis.","Najis kering masih najis hukmiyyah dan mesti dibasuh."],
+["Istinjak dengan batu sekurang-kurangnya...",["3 sapuan","1 sapuan","5 sapuan","7 sapuan"],"Lebih daripada dua.","Sekurang-kurangnya 3 sapuan sehingga bersih."],
+["Istinjak tidak boleh menggunakan...",["Tulang","Batu","Tisu","Kain"],"Hadis: makanan jin.","Dilarang istinjak dengan tulang dan benda najis."],
+["Ketika buang air di tempat terbuka, kita dilarang...",["Menghadap atau membelakangi kiblat","Berdiri","Memakai selipar","Membaca doa"],"Menghormati arah solat.","Hadis melarang menghadap atau membelakangi kiblat ketika buang air di tempat terbuka."],
+["Doa masuk tandas memohon perlindungan daripada...",["Syaitan","Hujan","Sakit","Lapar"],"Tandas tempat kotor yang disukai makhluk jahat.","Disunatkan membaca doa memohon perlindungan daripada syaitan lelaki dan perempuan."],
+["Darah nyamuk yang sedikit hukumnya...",["Dimaafkan","Wajib dibasuh selalu","Mughallazah","Haram dibiarkan"],"Sukar dielakkan.","Najis sedikit yang sukar dielak, seperti darah nyamuk, dimaafkan."],
+["Kaedah feqah 'kesukaran membawa kemudahan' menjadi asas...",["Najis yang dimaafkan","Solat wajib","Haramnya arak","Wajibnya zakat"],"Ia memudahkan umat.","Najis sedikit yang sukar dielak dimaafkan berdasarkan kaedah kesukaran membawa kemudahan."],
+["Yakin sudah berwuduk, kemudian ragu. Kita...",["Anggap masih berwuduk","Ambil wuduk semula","Batal solat","Mandi wajib"],"Yakin tidak hilang dengan syak.","Kaedah feqah: yakin tidak hilang dengan syak."],
+["Darah di lantai simen dibersihkan dengan...",["Buang darah dahulu lalu siram air","Lap kering","Tabur garam","Semburan wangi"],"Dua langkah.","Hilangkan zat najis dahulu, kemudian sirami air hingga bersih."],
+["Air liur kucing hukumnya...",["Suci","Mughallazah","Mukhaffafah","Mutawassitah"],"Hadis: kucing bukan najis.","Nabi SAW menyatakan kucing tidak najis kerana ia sering berlegar di sekitar kita."],
+["Kulit anjing yang disamak menurut mazhab Syafie...",["Tetap najis","Suci","Dimaafkan","Mukhaffafah"],"Samak tidak berkesan untuk semua kulit.","Kulit anjing dan babi tidak menjadi suci dengan penyamakan."],
+["Kesan warna najis yang sukar hilang selepas berusaha hukumnya...",["Dimaafkan","Mesti buang pakaian","Haram solat","Wajib disamak"],"Usaha sudah dibuat.","Warna atau bau yang sukar hilang selepas berusaha dimaafkan."],
+["Yang mewajibkan mandi ialah keluar...",["Mani","Mazi","Wadi","Air kencing"],"Cecair suci tetapi mewajibkan mandi.","Keluar mani mewajibkan mandi. Mazi dan wadi hanya perlu dibasuh dan berwuduk."],
+["Bekas dijilat anjing dibasuh 7 kali tanpa tanah. Hukumnya...",["Belum suci","Suci","Suci jika dijemur","Suci jika dibilas"],"Ada syarat yang tertinggal.","Mesti ada satu basuhan dengan tanah suci daripada 7 basuhan."],
+["Anjing menyentuh kain yang basah. Kain itu...",["Terkena najis mughallazah","Kekal suci","Najis mukhaffafah","Suci jika dijemur"],"Basah ditambah najis berat.","Sentuhan anjing pada benda basah menyebabkan benda itu terkena najis mughallazah."],
+["Air 300 liter kemasukan bangkai tikus dan berubah baunya. Air itu...",["Najis","Suci dan menyucikan","Suci sahaja","Musta'mal"],"Walaupun melebihi dua kolah.","Air dua kolah atau lebih tetap najis jika rupa, rasa atau baunya berubah kerana najis."],
+["Selepas zat najis mughallazah dihilangkan, cara bersuci ialah...",["Basuh 7 kali, satu dengan tanah","Renjis air","Basuh 1 kali","Lap kering"],"Ingat ciri najis paling berat.","Basuh 7 kali dan salah satunya dengan tanah suci."]];
+const LV=[[0,1,2,3,4,12,14,16,17,20,21,22,24,25,26,34,35],[5,6,7,8,9,10,11,15,19,23,27,28,29,30,31,32,36,37,38,39,40,47,50],[13,18,43,44,46,48,49,51,52,53,54]];
+const $=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d'),K={};
+let W,H,S,run=0,name='',best=0,ac,last=0;
+try{best=+localStorage.getItem('rt_best')||0}catch(e){}$('bs').textContent=best;
+const bg=Array.from({length:80},()=>({x:Math.random(),y:Math.random(),z:Math.random()*2+.4}));
+function rs(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0)}addEventListener('resize',rs);rs();
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function bp(f,d=.12,t='sine'){if(!mu)return;try{ac=ac||new(window.AudioContext||webkitAudioContext)();const o=ac.createOscillator(),v=ac.createGain();o.type=t;o.frequency.value=f;v.gain.value=.05;o.connect(v);v.connect(ac.destination);o.start();v.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.stop(ac.currentTime+d)}catch(e){}}
+function toast(t){const e=$('ts');e.textContent=t;e.style.opacity=1;setTimeout(()=>e.style.opacity=0,1400)}
+function show(id){['intro','quiz','over'].forEach(x=>$(x).classList.toggle('on',x==id))}
+function start(){try{ac=ac||new(window.AudioContext||webkitAudioContext)();ac.resume()}catch(e){}name=$('nm').value.trim().slice(0,14)||'Angkasawan';S={x:W/2,tx:W/2,sc:0,li:3,st:1,t:0,cb:0,ok:0,it:[],pa:[],sp:0,inv:0,sk:0,pool:[],pw:{sh:0,mg:0,tb:0,x2:0}};show();$('hud').style.display='block';run=1;toast('Peringkat 1')}
+$('go').onclick=start;$('again').onclick=start;$('nm').onkeydown=e=>{if(e.key=='Enter')start()};
+addEventListener('pointermove',e=>{if(S)S.tx=e.clientX});addEventListener('pointerdown',e=>{if(S)S.tx=e.clientX});
+addEventListener('keydown',e=>{if($('quiz').classList.contains('on')){const b=document.querySelectorAll('.o')[+e.key-1];if(b&&!b.disabled)b.click();if(e.key=='Enter'&&$('nx').style.display!='none'){e.preventDefault();$('nx').click()}return}if(/Left|^a$/i.test(e.key))K.l=1;if(/Right|^d$/i.test(e.key))K.r=1});addEventListener('keyup',e=>{if(/Left|^a$/i.test(e.key))K.l=0;if(/Right|^d$/i.test(e.key))K.r=0});
+const mult=()=>(1+Math.min(4,S.cb/6|0))*(S.pw.x2>0?2:1);
+function upd(dt){const P=S.pw;if(K.l)S.tx-=560*dt;if(K.r)S.tx+=560*dt;S.tx=Math.max(24,Math.min(W-24,S.tx));S.x+=(S.tx-S.x)*Math.min(1,dt*12);
+for(const k in P)P[k]=Math.max(0,P[k]-dt);S.inv=Math.max(0,S.inv-dt);S.sk=Math.max(0,S.sk-dt);
+const tb=P.tb>0,sp=(170+S.st*20+Math.min(S.sc,4000)/12)*(tb?1.5:1);S.t+=dt*(tb?1.5:1);if(S.t>=18){ask();return}
+S.sp-=dt;if(S.sp<=0){S.sp=Math.max(.2,.68-S.st*.035-S.sc/9000)*(tb?.7:1);const r=Math.random(),hz=Math.min(.42,.24+S.st*.03);{const t=r<hz?'h':r<hz+.05?'s':'d',k=Math.random()*Math.min(5,S.st+1)|0;S.it.push({t,k,r:[22,16,20,30,18][k],x:30+Math.random()*(W-60),y:-30,v:sp*(.9+Math.random()*.3)*(t=='h'?[1,1.3,1,.7,1.6][k]:1),w:Math.random()*6})}}
+const ry=H*.8;
+for(const o of S.it){o.y+=o.v*dt;o.w+=dt*6;if(o.t=='h'&&o.k==2)o.x+=Math.sin(o.w)*110*dt;if(P.mg>0&&o.t!='h'){const dx=S.x-o.x,dy=ry-o.y,d=Math.hypot(dx,dy);if(d<190){o.x+=dx/d*420*dt;o.y+=dy/d*420*dt}}
+if(Math.hypot(o.x-S.x,o.y-ry)<(o.t=='h'?o.r+20:40)){o.dead=1;if(o.t=='d'){S.sc+=10*mult();S.cb++;bp(700+Math.min(S.cb,20)*25,.08)}else if(o.t=='s'){S.sc+=30*mult();S.cb+=2;toast(lucky());bp(1200,.2,'triangle')}
+else if(tb){S.sc+=20;boom(o,'#ffcf4a');bp(300,.1,'square')}else if(P.sh>0){P.sh=0;boom(o,'#6cf');toast('Perisai pecah!');bp(220,.2,'square')}
+else if(!S.inv){S.li--;S.cb=0;S.inv=1.6;S.sk=.4;boom(o,'#8a5a2b');bp(110,.3,'sawtooth');if(S.li<=0){end();return}}else o.dead=0}
+else if(o.y>H+40)o.dead=1}
+S.it=S.it.filter(o=>!o.dead);
+S.pa.push({x:S.x+(Math.random()-.5)*8,y:ry+30,vx:(Math.random()-.5)*30,vy:120+Math.random()*80,l:.4,c:tb?'#ffcf4a':'#ff9a3c'});
+for(const p of S.pa){p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt}S.pa=S.pa.filter(p=>p.l>0);
+$('sc').textContent=S.sc;$('hl').textContent='❤️'.repeat(S.li);$('sg').textContent=name+' • P'+S.st;$('pb').style.width=Math.min(100,S.t/18*100)+'%';
+$('cb').textContent=mult()>1?'Kombo x'+mult():'';
+$('pw').textContent=[P.sh>0?'🛡️':'',P.mg>0?'🧲'+Math.ceil(P.mg):'',P.tb>0?'🔥'+Math.ceil(P.tb):'',P.x2>0?'✖️2 '+Math.ceil(P.x2):''].join(' ')}
+function lucky(){const P=S.pw,r=Math.random();if(r<.2){P.tb=5;return'🔥 Turbo Kebal!'}if(r<.4){P.sh=15;return'🛡️ Perisai!'}if(r<.55){P.mg=10;return'🧲 Magnet!'}if(r<.7){P.x2=10;return'✖️2 Mata Berganda!'}if(r<.82){S.li=Math.min(5,S.li+1);return'❤️ Nyawa +1'}S.sc+=100;return'⭐ +100 Mata!'}
+function boom(o,c){for(let i=0;i<14;i++){const a=Math.random()*6.28,s=60+Math.random()*160;S.pa.push({x:o.x,y:o.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:.5,c})}}
+function ask(){run=0;const L=S.st<3?0:S.st<6?1:2;if(S.lv!==L||!S.pool.length){S.lv=L;S.pool=shuf(L<2?LV[L]:LV[2].concat(LV[1]))}const q=Q[S.pool.pop()];S.q=q;S.tr=0;
+$('qs').textContent='Stesen Soalan • Peringkat '+S.st+' • '+['Mudah','Sederhana','Sukar'][S.lv];$('qq').textContent=q[0];$('fb').innerHTML='';$('nx').style.display='none';$('sk').style.display='';
+$('qo').innerHTML='';shuf(q[1].map((t,i)=>[t,i==0])).forEach(([t,c])=>{const b=document.createElement('button');b.className='o';b.textContent=t;b.dataset.c=c?1:'';b.onclick=()=>pick(b,c);$('qo').appendChild(b)});show('quiz')}
+function lock(){document.querySelectorAll('.o').forEach(b=>b.disabled=true);$('sk').style.display='none';$('nx').style.display=''}
+function pick(b,c){const f=$('fb');if(c){S.ok++;lock();bp(880,.15);bp(1320,.25,'triangle');const P=S.pw,r=Math.random();let m;
+if(r<.22){P.tb=5;m='🔥 Turbo Kebal 5s'}else if(r<.44){P.sh=15;m='🛡️ Perisai'}else if(r<.66){P.mg=10;m='🧲 Magnet 10s'}else if(r<.88){P.x2=10;m='✖️2 Mata Berganda 10s'}else{S.li=Math.min(5,S.li+1);m='❤️ Nyawa +1'}
+S.boost=m;f.innerHTML='<b>✅ Betul! Boost: '+m+'</b><div class="n">📘 '+S.q[3]+'</div>'}
+else{b.disabled=true;S.tr++;bp(150,.25,'sawtooth');f.innerHTML='<b>❌ Cuba lagi!</b><div class="k">💡 Klu: '+S.q[2]+'</div>'+(S.tr>1?'<div class="n">📘 Nota: '+S.q[3]+'</div>':'')}}
+$('sk').onclick=()=>{document.querySelectorAll('.o').forEach(b=>{b.disabled=true;if(b.dataset.c)b.style.borderColor='#19d3a2'});lock();$('fb').innerHTML='<b>Dilangkau, tiada boost.</b><div class="n">📘 '+S.q[3]+'</div>'};
+$('nx').onclick=()=>{S.st++;S.t=0;S.it=S.it.filter(o=>o.t!='h'&&o.y>0);show();run=1;toast('Peringkat '+S.st)};
+function end(){run=0;$('hud').style.display='none';const s=S.sc,rk=s<300?'Pelatih Bersih':s<800?'Juruterbang Suci':s<1500?'Pahlawan Thaharah':'Wira Bersuci';
+const nb=s>best;if(nb){best=s;try{localStorage.setItem('rt_best',s)}catch(e){}}$('bs').textContent=best;
+$('ot').textContent=rk;$('od').innerHTML=name+', skor anda <b style="color:var(--gold);font-size:28px">'+s+'</b><br>Peringkat '+S.st+' • '+S.ok+' soalan betul'+(nb?'<br>🏆 Rekod baru!':'<br>Rekod terbaik: '+best);show('over')}
+function drop(x,y,r){g.beginPath();g.moveTo(x,y-r*1.4);g.quadraticCurveTo(x+r*1.1,y+r*.2,x,y+r);g.quadraticCurveTo(x-r*1.1,y+r*.2,x,y-r*1.4);g.fillStyle='#4cc3ff';g.fill();g.fillStyle='#ffffff99';g.beginPath();g.arc(x-r*.3,y,r*.25,0,6.3);g.fill()}
+function star(x,y,R,a){g.beginPath();for(let i=0;i<10;i++){const r=i%2?R*.45:R,t=a+i*Math.PI/5-Math.PI/2;g.lineTo(x+Math.cos(t)*r,y+Math.sin(t)*r)}g.closePath();g.fillStyle='#ffd93b';g.fill();g.strokeStyle='#fff3a0';g.lineWidth=2;g.stroke()}
+function draw(){const sp=S&&S.pw.tb>0?3:1;let sx=0,sy=0;if(S&&S.sk>0){sx=(Math.random()-.5)*10;sy=(Math.random()-.5)*10}
+const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#050b2e');gr.addColorStop(1,'#26105c');g.fillStyle=gr;g.fillRect(0,0,W,H);
+g.save();g.translate(sx,sy);
+g.fillStyle='#19d3a214';g.beginPath();g.arc(W*.8,H*.2,90,0,6.3);g.fill();g.fillStyle='#ffcf4a';g.beginPath();g.arc(W*.15,H*.28,22,0,6.3);g.fill();g.fillStyle='#050b2e';g.beginPath();g.arc(W*.15+9,H*.28-6,20,0,6.3);g.fill();
+for(const s of bg){s.y+=(run||!S?.4:1)*.0006*s.z*(S?1:.5)*sp*(run?1:.2);if(s.y>1)s.y=0;g.fillStyle='rgba(255,255,255,'+(.3+s.z*.3)+')';g.fillRect(s.x*W,s.y*H,s.z,s.z*(sp>1?7:1.6))}
+if(S){for(const o of S.it){if(o.t=='d')star(o.x,o.y,15,o.w*.4);else if(o.t=='s'){g.save();g.translate(o.x,o.y);g.rotate(Math.sin(o.w)*.25);g.fillStyle='#8a4dff';g.fillRect(-18,-18,36,36);g.strokeStyle='#ffd93b';g.lineWidth=3;g.strokeRect(-18,-18,36,36);g.fillStyle='#ffd93b';g.font='800 26px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('?',0,2);g.restore()}else{g.font=o.r*2+'px serif';g.textAlign='center';g.textBaseline='middle';g.fillText(['🪐','👽','🛸','👾','☄️'][o.k],o.x,o.y)}g.textBaseline='alphabetic';if(0){const r=o.r;g.fillStyle='#000';g.beginPath();for(let i=0;i<=12;i++){const a=i/12*6.283,rr=r+Math.sin(o.w+i*2)*3;g.lineTo(o.x+Math.cos(a)*rr,o.y+Math.sin(a)*rr)}g.fill();g.fillStyle='#fff';g.beginPath();g.arc(o.x-7,o.y-4,5,0,6.3);g.arc(o.x+7,o.y-4,5,0,6.3);g.fill();g.fillStyle='#220';g.beginPath();g.arc(o.x-7,o.y-3,2.4,0,6.3);g.arc(o.x+7,o.y-3,2.4,0,6.3);g.fill();g.strokeStyle='#220';g.lineWidth=2.5;g.beginPath();g.moveTo(o.x-13,o.y-12);g.lineTo(o.x-3,o.y-8);g.moveTo(o.x+13,o.y-12);g.lineTo(o.x+3,o.y-8);g.stroke()}}
+for(const p of S.pa){g.globalAlpha=Math.max(0,p.l*2);g.fillStyle=p.c;g.beginPath();g.arc(p.x,p.y,4,0,6.3);g.fill()}g.globalAlpha=1;
+if(!(S.inv>0&&(S.inv*10|0)%2)){g.save();g.translate(S.x,H*.8);const f=18+Math.random()*14;g.fillStyle=S.pw.tb>0?'#ffcf4a':'#ff9a3c';g.beginPath();g.moveTo(-8,22);g.lineTo(0,22+f);g.lineTo(8,22);g.fill();
+g.fillStyle='#ff5d6c';g.beginPath();g.moveTo(-12,4);g.lineTo(-26,28);g.lineTo(-10,22);g.moveTo(12,4);g.lineTo(26,28);g.lineTo(10,22);g.fill();
+g.fillStyle='#eaf6ff';g.beginPath();g.moveTo(0,-36);g.quadraticCurveTo(19,-8,12,24);g.lineTo(-12,24);g.quadraticCurveTo(-19,-8,0,-36);g.fill();
+g.fillStyle='#19d3a2';g.beginPath();g.arc(0,-8,7,0,6.3);g.fill();g.strokeStyle='#0a6b57';g.lineWidth=2.5;g.stroke();
+if(S.pw.sh>0){g.strokeStyle='#6cf';g.lineWidth=3;g.beginPath();g.arc(0,0,44,0,6.3);g.stroke()}if(S.pw.tb>0){g.strokeStyle='#ffcf4a';g.setLineDash([6,6]);g.beginPath();g.arc(0,0,46,0,6.3);g.stroke();g.setLineDash([])}g.restore()}
+g.fillStyle='#fff';g.font='700 14px Baloo 2,sans-serif';g.textAlign='center';g.fillText(name,S.x,H*.8+60)}
+g.restore()}
+function loop(t){requestAnimationFrame(loop);const dt=Math.min((t-last)/1000,.05);last=t;if(run)upd(dt);draw()}
+let mu=1,ms=0;const AR=[220,261.6,329.6,392,329.6,261.6,392,440,196,246.9,293.7,392,293.7,246.9,392,493.9,174.6,220,261.6,349.2,261.6,220,349.2,440,196,246.9,329.6,392,329.6,246.9,392,329.6];
+function nt(f,d,v,t='triangle'){const o=ac.createOscillator(),a=ac.createGain();o.type=t;o.frequency.value=f;a.gain.setValueAtTime(v,ac.currentTime);a.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(a);a.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}
+function tick(){try{if(mu&&ac&&S&&ac.state=='running'&&!$('over').classList.contains('on')){const i=ms++%32;nt(AR[i],.22,.035);if(i%8==0)nt(AR[i]/2,.9,.05,'sine');if(i%4==2)nt(AR[i]*2,.12,.012)}}catch(e){}setTimeout(tick,Math.max(85,150-(S?S.sc:0)/40))}tick();
+$('mt').onclick=()=>{mu=!mu;$('mt').textContent=mu?'🔊':'🔇';$('mt').blur()};
+requestAnimationFrame(loop);
+</script></body></html>
